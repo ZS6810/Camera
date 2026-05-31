@@ -80,8 +80,8 @@ router.post('/equipments', async (req, res) => {
   try {
     const { name, category, daily_price, deposit, stock, description, image_url } = req.body;
     await db.query(
-      'INSERT INTO Equipments (name, category, daily_price, deposit, stock, description, image_url) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [name, category, daily_price, deposit, stock, description, image_url]
+      'INSERT INTO Equipments (name, category, daily_price, deposit, total_stock, available_stock, description, image_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [name, category, daily_price, deposit, stock, stock, description, image_url]
     );
     res.json({ success: true, message: '添加设备成功' });
   } catch (error) {
@@ -92,9 +92,15 @@ router.post('/equipments', async (req, res) => {
 router.put('/equipments/:id', async (req, res) => {
   try {
     const { name, category, daily_price, deposit, stock, description, image_url, status } = req.body;
+    
+    // 获取旧库存以计算差异，并同步更新 available_stock
+    const [[oldEquip]] = await db.query('SELECT total_stock, available_stock FROM Equipments WHERE id = ?', [req.params.id]);
+    const stockDiff = stock - oldEquip.total_stock;
+    const newAvailableStock = oldEquip.available_stock + stockDiff;
+
     await db.query(
-      'UPDATE Equipments SET name=?, category=?, daily_price=?, deposit=?, stock=?, description=?, image_url=?, status=? WHERE id=?',
-      [name, category, daily_price, deposit, stock, description, image_url, status, req.params.id]
+      'UPDATE Equipments SET name=?, category=?, daily_price=?, deposit=?, total_stock=?, available_stock=?, description=?, image_url=?, status=? WHERE id=?',
+      [name, category, daily_price, deposit, stock, newAvailableStock, description, image_url, status === 'active' ? 1 : 0, req.params.id]
     );
     res.json({ success: true, message: '更新设备成功' });
   } catch (error) {
@@ -199,7 +205,7 @@ router.get('/posts', async (req, res) => {
     const [posts] = await db.query(`
       SELECT p.*, u.nickname as author_nickname 
       FROM Posts p
-      JOIN Users u ON p.author_id = u.id
+      JOIN Users u ON p.user_id = u.id
       ORDER BY p.created_at DESC
     `);
     res.json({ success: true, data: posts });
@@ -210,9 +216,9 @@ router.get('/posts', async (req, res) => {
 
 router.post('/posts/:id/audit', async (req, res) => {
   try {
-    const { action } = req.body; // 'approve' or 'reject'
+    const { action, reason } = req.body; // 'approve' or 'reject'
     const status = action === 'approve' ? 'published' : 'rejected';
-    await db.query('UPDATE Posts SET status = ? WHERE id = ?', [status, req.params.id]);
+    await db.query('UPDATE Posts SET status = ?, reject_reason = ? WHERE id = ?', [status, reason || null, req.params.id]);
     res.json({ success: true, message: '审核完成' });
   } catch (error) {
     res.status(500).json({ success: false, message: '审核失败' });

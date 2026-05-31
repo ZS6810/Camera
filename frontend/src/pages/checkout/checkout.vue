@@ -39,6 +39,22 @@
       </view>
     </view>
 
+    <!-- 收货信息卡片 -->
+    <view class="form-card">
+      <view class="form-item input-item">
+        <text class="label">收货人姓名</text>
+        <input class="input-box" type="text" v-model="receiverName" placeholder="请输入真实姓名" placeholder-class="placeholder" />
+      </view>
+      <view class="form-item input-item">
+        <text class="label">联系电话</text>
+        <input class="input-box" type="number" v-model="receiverPhone" placeholder="请输入手机号码" maxlength="11" placeholder-class="placeholder" />
+      </view>
+      <view class="form-item input-item">
+        <text class="label">收货地址</text>
+        <input class="input-box" type="text" v-model="receiverAddress" placeholder="请输入详细收货地址" placeholder-class="placeholder" />
+      </view>
+    </view>
+
     <!-- 优惠券选择卡片 -->
     <view class="form-card" v-if="coupons.length > 0">
       <view class="form-item">
@@ -108,6 +124,9 @@ import { request } from '../../utils/api';
 const equipment = ref(null);
 const startDate = ref('');
 const endDate = ref('');
+const receiverName = ref('');
+const receiverPhone = ref('');
+const receiverAddress = ref('');
 const coupons = ref([]);
 const selectedCouponId = ref(null);
 
@@ -216,6 +235,10 @@ const handlePay = async () => {
     uni.showToast({ title: '请选择完整的租赁日期', icon: 'none' });
     return;
   }
+  if (!receiverName.value || !receiverPhone.value || !receiverAddress.value) {
+    uni.showToast({ title: '请填写完整的收货信息', icon: 'none' });
+    return;
+  }
   
   uni.showLoading({ title: '正在处理...' });
   try {
@@ -230,7 +253,10 @@ const handlePay = async () => {
         equipment_id: equipment.value.id,
         start_date: startDate.value,
         end_date: endDate.value,
-        user_coupon_id: selectedCouponId.value
+        user_coupon_id: selectedCouponId.value,
+        receiver_name: receiverName.value,
+        receiver_phone: receiverPhone.value,
+        receiver_address: receiverAddress.value
       }
     });
 
@@ -339,7 +365,14 @@ onLoad((options) => {
   border-bottom: 1rpx solid #F5F5F5;
 }
 .form-item:last-child { border-bottom: none; }
-.label { font-size: 30rpx; color: #333; font-weight: 500; }
+.label { font-size: 30rpx; color: #333; font-weight: 500; min-width: 160rpx; }
+.input-item { justify-content: flex-start; }
+.input-box {
+  flex: 1;
+  font-size: 30rpx;
+  color: #333;
+  text-align: right;
+}
 .picker-content {
   display: flex;
   align-items: center;

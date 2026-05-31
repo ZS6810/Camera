@@ -76,7 +76,7 @@ const goToDetail = (id) => {
 };
 
 const goToCategory = () => {
-  uni.switchTab({ url: '/pages/category/category' });
+  uni.navigateTo({ url: '/pages/category/category' });
 };
 
 onShow(() => {

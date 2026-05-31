@@ -11,6 +11,15 @@
           </template>
         </el-table-column>
         <el-table-column prop="total_amount" label="总金额" width="120" />
+        <el-table-column label="收货信息" width="200" show-overflow-tooltip>
+          <template #default="scope">
+            <div v-if="scope.row.receiver_name">
+              <div>{{ scope.row.receiver_name }} {{ scope.row.receiver_phone }}</div>
+              <div style="font-size: 12px; color: #999;">{{ scope.row.receiver_address }}</div>
+            </div>
+            <div v-else style="color: #ccc;">未填写</div>
+          </template>
+        </el-table-column>
         <el-table-column prop="status" label="状态" width="120">
           <template #default="scope">
             <el-tag :type="getStatusType(scope.row.status)">

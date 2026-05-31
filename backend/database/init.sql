@@ -1,4 +1,6 @@
 -- 创建数据库
+SET FOREIGN_KEY_CHECKS = 0;
+
 CREATE DATABASE IF NOT EXISTS camera_rental DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE camera_rental;
 
@@ -81,6 +83,9 @@ CREATE TABLE IF NOT EXISTS Orders (
   pay_trade_no VARCHAR(100) COMMENT '第三方支付流水号',
   pay_time TIMESTAMP NULL COMMENT '支付完成时间',
   tracking_no VARCHAR(100) COMMENT '发货物流单号',
+  receiver_name VARCHAR(50) NOT NULL COMMENT '收货人姓名',
+  receiver_phone VARCHAR(20) NOT NULL COMMENT '收货人电话',
+  receiver_address VARCHAR(255) NOT NULL COMMENT '收货地址',
   
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -294,3 +299,5 @@ CREATE TABLE IF NOT EXISTS ShipmentTracks (
   description VARCHAR(255) NOT NULL COMMENT '状态描述',
   FOREIGN KEY (shipment_id) REFERENCES Shipments(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='物流轨迹明细表';
+
+SET FOREIGN_KEY_CHECKS = 1;

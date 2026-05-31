@@ -59,8 +59,17 @@
             <el-radio label="inactive">下架</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="图片链接">
-          <el-input v-model="form.image_url" />
+        <el-form-item label="设备图片">
+          <el-upload
+            class="avatar-uploader"
+            action="http://localhost:3000/api/upload"
+            :show-file-list="false"
+            :on-success="handleUploadSuccess"
+            :before-upload="beforeUpload"
+          >
+            <img v-if="form.image_url" :src="form.image_url" class="avatar" />
+            <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
+          </el-upload>
         </el-form-item>
         <el-form-item label="描述">
           <el-input v-model="form.description" type="textarea" :rows="3" />
@@ -132,6 +141,28 @@ const handleEdit = (row) => {
   dialogVisible.value = true
 }
 
+const handleUploadSuccess = (res, file) => {
+  if (res.success) {
+    form.image_url = res.data.url
+    ElMessage.success('图片上传成功')
+  } else {
+    ElMessage.error(res.message || '图片上传失败')
+  }
+}
+
+const beforeUpload = (file) => {
+  const isImage = file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp'
+  const isLt5M = file.size / 1024 / 1024 < 5
+
+  if (!isImage) {
+    ElMessage.error('上传头像图片只能是 JPG/PNG/WEBP 格式!')
+  }
+  if (!isLt5M) {
+    ElMessage.error('上传头像图片大小不能超过 5MB!')
+  }
+  return isImage && isLt5M
+}
+
 const handleDelete = (row) => {
   ElMessageBox.confirm(`确定要删除设备 ${row.name} 吗？`, '提示', { type: 'warning' })
     .then(async () => {
@@ -169,5 +200,34 @@ onMounted(() => {
 <style scoped>
 .toolbar {
   margin-bottom: 20px;
+}
+.avatar-uploader .avatar {
+  width: 178px;
+  height: 178px;
+  display: block;
+  object-fit: cover;
+}
+</style>
+
+<style>
+.avatar-uploader .el-upload {
+  border: 1px dashed var(--el-border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: var(--el-transition-duration-fast);
+}
+
+.avatar-uploader .el-upload:hover {
+  border-color: var(--el-color-primary);
+}
+
+.el-icon.avatar-uploader-icon {
+  font-size: 28px;
+  color: #8c939d;
+  width: 178px;
+  height: 178px;
+  text-align: center;
 }
 </style>

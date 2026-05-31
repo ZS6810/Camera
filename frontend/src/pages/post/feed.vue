@@ -19,7 +19,10 @@
               </view>
             </view>
             <view class="post-info">
-              <text class="post-title">{{ item.title }}</text>
+              <text class="post-title">
+                <text v-if="item.is_official === 1" class="official-tag">官方</text>
+                {{ item.title }}
+              </text>
               <view class="post-bottom">
                 <view class="author">
                   <image class="avatar" :src="item.author_avatar || defaultAvatar" mode="aspectFill"></image>
@@ -42,7 +45,10 @@
               </view>
             </view>
             <view class="post-info">
-              <text class="post-title">{{ item.title }}</text>
+              <text class="post-title">
+                <text v-if="item.is_official === 1" class="official-tag">官方</text>
+                {{ item.title }}
+              </text>
               <view class="post-bottom">
                 <view class="author">
                   <image class="avatar" :src="item.author_avatar || defaultAvatar" mode="aspectFill"></image>
@@ -275,6 +281,16 @@ onShow(() => {
   -webkit-line-clamp: 2;
   overflow: hidden;
   margin-bottom: 16rpx;
+}
+.official-tag {
+  background: linear-gradient(135deg, #FF2442, #FF5200);
+  color: #fff;
+  font-size: 20rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  margin-right: 8rpx;
+  font-weight: normal;
+  vertical-align: middle;
 }
 .post-bottom {
   display: flex;

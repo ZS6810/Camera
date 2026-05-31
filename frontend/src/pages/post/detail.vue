@@ -10,7 +10,10 @@
 
       <!-- 帖子内容 -->
       <view class="post-content">
-        <text class="post-title">{{ post.title }}</text>
+        <text class="post-title">
+          <text v-if="post.is_official === 1" class="official-tag">官方</text>
+          {{ post.title }}
+        </text>
         <text class="post-text">{{ post.content }}</text>
         
         <view class="tags-wrap">
@@ -145,6 +148,16 @@ onLoad((options) => {
   color: #333;
   margin-bottom: 24rpx;
   display: block;
+}
+.official-tag {
+  background: linear-gradient(135deg, #FF2442, #FF5200);
+  color: #fff;
+  font-size: 24rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 6rpx;
+  margin-right: 12rpx;
+  font-weight: normal;
+  vertical-align: middle;
 }
 .post-text {
   font-size: 30rpx;

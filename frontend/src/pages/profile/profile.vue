@@ -28,6 +28,14 @@
 
     <!-- 菜单列表 -->
     <view class="menu-list">
+      <view class="menu-item" @click="goToMyPosts" hover-class="menu-item-hover">
+        <view class="menu-left">
+          <text class="menu-icon">📝</text>
+          <text class="menu-text">我的帖子</text>
+        </view>
+        <text class="arrow">></text>
+      </view>
+
       <!-- 优惠券入口 -->
       <view class="menu-item" @click="goToCoupon" hover-class="menu-item-hover">
         <view class="menu-left">
@@ -123,6 +131,14 @@ const goToOrders = () => {
     return;
   }
   uni.switchTab({ url: '/pages/order/order' });
+};
+
+const goToMyPosts = () => {
+  if (!user.value) {
+    goToLogin();
+    return;
+  }
+  uni.navigateTo({ url: '/pages/post/my-posts' });
 };
 
 const goToCoupon = () => {

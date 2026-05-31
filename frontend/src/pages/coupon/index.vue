@@ -123,7 +123,7 @@ const claimCoupon = async (templateId) => {
 };
 
 const goToUse = () => {
-  uni.switchTab({ url: '/pages/category/category' });
+  uni.navigateTo({ url: '/pages/category/category' });
 };
 
 const getCategoryText = (cat) => {

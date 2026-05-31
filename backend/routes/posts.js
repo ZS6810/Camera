@@ -2,6 +2,29 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 
+// 获取我的帖子列表
+router.get('/my', async (req, res) => {
+  try {
+    const { user_id, page = 1, limit = 10 } = req.query;
+    if (!user_id) return res.status(400).json({ success: false, message: '参数缺失' });
+    
+    const offset = (page - 1) * limit;
+    
+    let query = `
+      SELECT p.id, p.title, p.content, p.view_count, p.like_count, p.created_at, p.post_type, p.status, p.reject_reason, p.is_official,
+             (SELECT media_url FROM PostMedia pm WHERE pm.post_id = p.id ORDER BY sort_order ASC LIMIT 1) as cover_image
+      FROM Posts p
+      WHERE p.user_id = ?
+      ORDER BY p.created_at DESC LIMIT ? OFFSET ?
+    `;
+    const [posts] = await db.query(query, [user_id, parseInt(limit), parseInt(offset)]);
+    res.json({ success: true, data: posts });
+  } catch (error) {
+    console.error('获取我的帖子列表错误:', error);
+    res.status(500).json({ success: false, message: '服务器错误' });
+  }
+});
+
 // 获取帖子列表 (社区Feed流)
 router.get('/', async (req, res) => {
   try {
@@ -9,7 +32,7 @@ router.get('/', async (req, res) => {
     const offset = (page - 1) * limit;
     
     let query = `
-      SELECT p.id, p.title, p.content, p.view_count, p.like_count, p.created_at, p.post_type, p.location_name,
+      SELECT p.id, p.title, p.content, p.view_count, p.like_count, p.created_at, p.post_type, p.location_name, p.is_official,
              u.nickname as author_name, u.avatar as author_avatar, u.user_tier,
              (SELECT media_url FROM PostMedia pm WHERE pm.post_id = p.id ORDER BY sort_order ASC LIMIT 1) as cover_image
       FROM Posts p
@@ -142,7 +165,7 @@ router.post('/', async (req, res) => {
     const user = users[0];
     
     // 可以加入敏感词过滤等逻辑...
-    let initialStatus = 'published'; // 简单起见，默认直接发布
+    let initialStatus = user.role === 'admin' ? 'published' : 'pending_review';
     const isOfficial = user.user_tier === 'official' || user.role === 'admin' ? 1 : 0;
 
     const [postRes] = await connection.query(
@@ -191,7 +214,7 @@ router.post('/', async (req, res) => {
     await connection.query('DELETE FROM PostDrafts WHERE user_id = ?', [user_id]);
 
     await connection.commit();
-    res.json({ success: true, message: '发布成功', data: { post_id: postId } });
+    res.json({ success: true, message: initialStatus === 'published' ? '发布成功' : '发布成功，等待管理员审核', data: { post_id: postId, status: initialStatus } });
   } catch (error) {
     await connection.rollback();
     console.error('发布帖子错误:', error);

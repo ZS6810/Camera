@@ -6,10 +6,10 @@ const db = require('../config/db');
 // 创建租赁订单
 router.post('/', async (req, res) => {
   try {
-    const { user_id, equipment_id, start_date, end_date, user_coupon_id } = req.body;
+    const { user_id, equipment_id, start_date, end_date, user_coupon_id, receiver_name, receiver_phone, receiver_address } = req.body;
 
-    if (!user_id || !equipment_id || !start_date || !end_date) {
-      return res.status(400).json({ success: false, message: '缺少必要参数' });
+    if (!user_id || !equipment_id || !start_date || !end_date || !receiver_name || !receiver_phone || !receiver_address) {
+      return res.status(400).json({ success: false, message: '缺少必要参数（含收货信息）' });
     }
 
     // 计算天数
@@ -86,10 +86,12 @@ router.post('/', async (req, res) => {
       const [result] = await connection.query(
         `INSERT INTO Orders 
           (order_no, user_id, equipment_id, start_date, end_date, rent_days, 
-           snapshot_daily_price, snapshot_deposit, total_rent, discount_amount, total_amount, user_coupon_id, status) 
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           snapshot_daily_price, snapshot_deposit, total_rent, discount_amount, total_amount, user_coupon_id, status,
+           receiver_name, receiver_phone, receiver_address) 
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [order_no, user_id, equipment_id, start_date, end_date, days, 
-         equipment.daily_price, equipment.deposit, total_rent, discount_amount, total_amount, user_coupon_id || null, 'unpaid']
+         equipment.daily_price, equipment.deposit, total_rent, discount_amount, total_amount, user_coupon_id || null, 'unpaid',
+         receiver_name, receiver_phone, receiver_address]
       );
       
       const order_id = result.insertId;

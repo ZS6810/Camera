@@ -207,7 +207,7 @@ const publish = async () => {
 
   uni.showLoading({ title: '发布中...' });
   try {
-    await request({
+    const res = await request({
       url: '/posts',
       method: 'POST',
       data: {
@@ -220,10 +220,14 @@ const publish = async () => {
       }
     });
     uni.hideLoading();
-    uni.showToast({ title: '发布成功', icon: 'success' });
+    uni.showToast({ 
+      title: res.status === 'published' ? '发布成功' : '发布成功，等待管理员审核', 
+      icon: 'none', 
+      duration: 2000 
+    });
     setTimeout(() => {
       uni.navigateBack();
-    }, 1500);
+    }, 2000);
   } catch (error) {
     uni.hideLoading();
     uni.showToast({ title: error.message || '发布失败', icon: 'none' });

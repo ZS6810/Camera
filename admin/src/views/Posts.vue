@@ -101,17 +101,33 @@ const getStatusText = (status) => {
 }
 
 const handleAudit = (row, action) => {
-  const actionText = action === 'approve' ? '通过' : '驳回'
-  ElMessageBox.confirm(`确定要${actionText}该帖子吗？`, '审核', { type: 'warning' })
-    .then(async () => {
+  if (action === 'reject') {
+    ElMessageBox.prompt('请输入驳回理由', '驳回审核', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      inputPattern: /\S+/,
+      inputErrorMessage: '驳回理由不能为空'
+    }).then(async ({ value }) => {
       try {
-        await request.post(`/admin/posts/${row.id}/audit`, { action })
-        ElMessage.success(`审核${actionText}成功`)
+        await request.post(`/admin/posts/${row.id}/audit`, { action, reason: value })
+        ElMessage.success(`已驳回该帖子`)
         fetchPosts()
       } catch (error) {
         console.error(error)
       }
     }).catch(() => {})
+  } else {
+    ElMessageBox.confirm(`确定要通过该帖子吗？`, '审核', { type: 'warning' })
+      .then(async () => {
+        try {
+          await request.post(`/admin/posts/${row.id}/audit`, { action })
+          ElMessage.success(`审核通过成功`)
+          fetchPosts()
+        } catch (error) {
+          console.error(error)
+        }
+      }).catch(() => {})
+  }
 }
 
 const handleOfficialChange = async (row, val) => {

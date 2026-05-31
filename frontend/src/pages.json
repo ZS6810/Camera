@@ -77,6 +77,12 @@
 			}
 		},
 		{
+			"path": "pages/post/my-posts",
+			"style": {
+				"navigationBarTitleText": "我的帖子"
+			}
+		},
+		{
 			"path": "pages/coupon/index",
 			"style": {
 				"navigationBarTitleText": "我的优惠券"
